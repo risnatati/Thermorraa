@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aktivitas 3: Menyelidiki Perubahan Suhu Zat Saat Terjadi Perubahan Wujud</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js untuk Kurva Pemanasan Reaktif -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf7ff;
+            color: #1e1b4b;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-mono-digital {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            max-height: 430px;
+        }
+        @media (max-width: 640px) {
+            .canvas-wrapper {
+                aspect-ratio: 1 / 1;
+                max-height: 350px;
+            }
+        }
+        /* Animasi halus untuk details/summary accordion */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        /* Gaya khusus cetak PDF LKPD */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            details {
+                display: block !important;
+            }
+            details[open] summary ~ * {
+                display: block !important;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #d8b4fe !important;
+                break-inside: avoid;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER UTAMA TEMA UNGU MUDA (SINGLE-PAGE) -->
+    <header class="bg-gradient-to-r from-[#4c1d95] via-[#6d28d9] to-[#8b5cf6] text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/20 backdrop-blur-sm p-2 rounded-xl border border-purple-300/30 shadow-sm">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6 text-purple-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-[10px] uppercase tracking-wider font-extrabold text-purple-200 block">
+                        Bahan Ajar Digital Fisika Kalor • Virtual Lab Interaktif
+                    </span>
+                    <h1 class="font-extrabold text-sm sm:text-base md:text-lg leading-tight">
+                        Aktivitas 3: Menyelidiki Perubahan Suhu Zat Saat Terjadi Perubahan Wujud
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Pintasan Gulir Cepat & Tombol Cetak -->
+            <div class="flex items-center gap-1.5">
+                <a href="#sec-panduan" class="hidden md:inline-block text-xs font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition">Panduan</a>
+                <a href="#sec-lab" class="hidden md:inline-block text-xs font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition">Virtual Lab</a>
+                <a href="#sec-data" class="hidden md:inline-block text-xs font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition">Tabel & Grafik</a>
+                <a href="#sec-analisis" class="hidden md:inline-block text-xs font-semibold bg-white/15 hover:bg-white/25 px-2.5 py-1.5 rounded-lg transition">Analisis</a>
+                <button onclick="window.print()" class="bg-white text-[#6d28d9] hover:bg-purple-50 active:scale-95 text-xs font-bold px-3 py-1.5 rounded-xl shadow flex items-center gap-1.5 transition">
+                    <span>🖨️</span>
+                    <span>Cetak / PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA DALAM SATU HALAMAN VERTIKAL -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 space-y-6">
+
+        <!-- =========================================================
+             PANDUAN PENGGUNAAN VIRTUAL LAB & ALUR AKTIVITAS SISWA
+             ========================================================= -->
+        <section id="sec-panduan" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200 print-card space-y-4">
+            <!-- Pengantar & Tujuan -->
+            <div class="bg-[#f5f3ff] border-l-4 border-[#7c3aed] p-3.5 rounded-r-xl space-y-1.5">
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    Untuk membuktikan bagaimana perubahan suhu zat saat menerima kalor secara terus-menerus hingga berubah wujud, lakukanlah penyelidikan berikut secara berkelompok!
+                </p>
+                <p class="text-xs sm:text-sm text-[#3b0764] font-semibold">
+                    🎯 Tujuan Penyelidikan: <span class="font-normal text-slate-700">Mengamati grafik kenaikan suhu dan kestabilan suhu ketika bongkahan es dipanaskan hingga melebur seluruhnya dan mendidih.</span>
+                </p>
+            </div>
+
+            <!-- Panduan Penggunaan Virtual Lab & Langkah Kerja Siswa (5 Langkah Runtut) -->
+            <div class="bg-gradient-to-br from-[#faf7ff] to-[#f3e8ff]/70 rounded-2xl p-4 border border-purple-200/90 space-y-3">
+                <div class="flex items-center gap-2">
+                    <span class="bg-[#7c3aed] text-white p-1.5 rounded-lg text-xs font-bold shadow-sm">🧭</span>
+                    <h2 class="font-extrabold text-xs sm:text-sm text-[#3b0764]">Panduan Penggunaan Virtual Lab & Langkah Kerja Siswa</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+                    <div class="bg-white p-3 rounded-xl border border-purple-200/80 shadow-2xs">
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-[#7c3aed] font-extrabold text-[10px] mb-1">Langkah 1</span>
+                        <p class="font-bold text-[#1e1b4b]">Identitas & Tujuan</p>
+                        <p class="text-slate-600 mt-0.5 text-[11px] leading-snug">Isi nama kelompok serta cermati alat, bahan, dan prosedur praktikum.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-purple-200/80 shadow-2xs">
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-[#7c3aed] font-extrabold text-[10px] mb-1">Langkah 2</span>
+                        <p class="font-bold text-[#1e1b4b]">Atur Variabel Uji</p>
+                        <p class="text-slate-600 mt-0.5 text-[11px] leading-snug">Pilih massa es (100 g / 200 g) dan kondisi lab (Air Murni / Air Keran Sekolah).</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-purple-200/80 shadow-2xs">
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-[#7c3aed] font-extrabold text-[10px] mb-1">Langkah 3</span>
+                        <p class="font-bold text-[#1e1b4b]">Jalankan Simulasi</p>
+                        <p class="text-slate-600 mt-0.5 text-[11px] leading-snug">Nyalakan pembakar spiritus, amati perubahan wujud, & catat suhu tiap 1 menit di Tabel 6.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-purple-200/80 shadow-2xs">
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-[#7c3aed] font-extrabold text-[10px] mb-1">Langkah 4</span>
+                        <p class="font-bold text-[#1e1b4b]">Amati Pola Kurva</p>
+                        <p class="text-slate-600 mt-0.5 text-[11px] leading-snug">Perhatikan bagian kurva naik dan mendatar (plateau) pada grafik pemanasan.</p>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-purple-200/80 shadow-2xs">
+                        <span class="inline-block px-2 py-0.5 rounded-md bg-purple-100 text-[#7c3aed] font-extrabold text-[10px] mb-1">Langkah 5</span>
+                        <p class="font-bold text-[#1e1b4b]">Penalaran & Laporan</p>
+                        <p class="text-slate-600 mt-0.5 text-[11px] leading-snug">Diskusikan dan jawab 5 soal penalaran ilmiah secara mandiri, lalu cetak PDF.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Identitas Kelompok -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                    <label for="groupName" class="block font-bold text-[#3b0764] mb-1">Nama Kelompok / Kelas</label>
+                    <input type="text" id="groupName" placeholder="Contoh: Kelompok 1 — XI MIPA 2" class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-[#faf7ff] focus:bg-white focus:ring-2 focus:ring-[#7c3aed] focus:outline-none">
+                </div>
+                <div>
+                    <label for="groupMembers" class="block font-bold text-[#3b0764] mb-1">Nama Anggota Kelompok</label>
+                    <input type="text" id="groupMembers" placeholder="Tuliskan nama lengkap anggota kelompok..." class="w-full px-3 py-2 rounded-xl border border-purple-200 bg-[#faf7ff] focus:bg-white focus:ring-2 focus:ring-[#7c3aed] focus:outline-none">
+                </div>
+            </div>
+
+            <!-- Accordion Lipat: Alat & Bahan serta Langkah Percobaan Praktikum -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                <details class="group bg-[#faf7ff] rounded-xl border border-purple-200 overflow-hidden" open>
+                    <summary class="flex items-center justify-between p-3 cursor-pointer font-bold text-xs sm:text-sm text-[#3b0764] hover:bg-purple-100/60 transition select-none">
+                        <span class="flex items-center gap-2">
+                            <span class="bg-purple-200/70 text-[#6d28d9] p-1 rounded-lg">🧰</span>
+                            <span>Alat dan Bahan Praktikum</span>
+                        </span>
+                        <span class="text-purple-500 group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div class="p-3 pt-0 text-xs text-slate-700 border-t border-purple-200/70">
+                        <ul class="space-y-1.5 mt-2 list-disc list-inside">
+                            <li>Gelas beaker ukuran <strong>250 mL</strong></li>
+                            <li>Bongkahan es batu bersuhu di bawah <strong>0°C</strong> (sekitar <strong>100 gram</strong>)</li>
+                            <li>Pembakar spiritus, kaki tiga, dan kasa asbes</li>
+                            <li>Termometer batang dan statif</li>
+                            <li>Stopwatch</li>
+                        </ul>
+                    </div>
+                </details>
+
+                <details class="group bg-[#faf7ff] rounded-xl border border-purple-200 overflow-hidden" open>
+                    <summary class="flex items-center justify-between p-3 cursor-pointer font-bold text-xs sm:text-sm text-[#3b0764] hover:bg-purple-100/60 transition select-none">
+                        <span class="flex items-center gap-2">
+                            <span class="bg-purple-200/70 text-[#6d28d9] p-1 rounded-lg">📋</span>
+                            <span>Langkah-Langkah Percobaan</span>
+                        </span>
+                        <span class="text-purple-500 group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div class="p-3 pt-0 text-xs text-slate-700 border-t border-purple-200/70">
+                        <ol class="space-y-1.5 mt-2 list-decimal list-inside">
+                            <li>Masukkan ±100 g pecahan es batu ke beaker; pasang termometer pada statif agar ujung tandon berada di tengah tumpukan es (<strong>tidak menyentuh dasar gelas</strong>).</li>
+                            <li>Catat suhu awal es (<em>T₀</em> = -6,0°C) pada menit ke-0 di <strong>Tabel 6</strong>.</li>
+                            <li>Nyalakan pembakar spiritus di bawah gelas beaker dengan nyala api konstan.</li>
+                            <li>Amati & catat suhu serta wujud zat (padat, campuran padat-cair, cair, atau mendidih) setiap 1 menit hingga seluruh es melebur dan air mendidih beberapa menit.</li>
+                            <li>Matikan pembakar spiritus setelah pengamatan selesai.</li>
+                        </ol>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             BAGIAN 1: VIRTUAL LAB SIMULASI INTERAKTIF (UTAMA)
+             ========================================================= -->
+        <section id="sec-lab" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200 print-card space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-[#7c3aed] text-white font-extrabold text-sm flex items-center justify-center shadow-sm">1</span>
+                    <div>
+                        <h2 class="font-extrabold text-sm sm:text-base text-[#1e1b4b]">Virtual Lab: Pemanasan Es hingga Mendidih</h2>
+                        <p class="text-xs text-slate-500">Nyalakan pembakar spiritus dan amati perubahan wujud serta kestabilan suhu pada termometer.</p>
+                    </div>
+                </div>
+                <span id="badgeStage" class="text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-[#6d28d9] border border-purple-200">
+                    Tahap 1: Padat (&lt; 0°C)
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <!-- Kolom Kiri (7 kolom): Canvas Simulasi 60fps -->
+                <div class="lg:col-span-7 rounded-2xl border border-purple-200 overflow-hidden bg-[#f5f3ff] flex flex-col">
+                    <!-- Indikator Digital Real-time -->
+                    <div class="bg-[#2e1065] text-white p-3 grid grid-cols-2 sm:grid-cols-4 gap-2 border-b border-purple-900">
+                        <div class="bg-purple-950/80 px-2.5 py-2 rounded-xl border border-purple-700/60">
+                            <span class="text-[10px] uppercase tracking-wider text-purple-300 block">⏱️ Waktu</span>
+                            <div class="font-mono-digital text-sm sm:text-base font-bold text-amber-300" id="dispStopwatch">00:00</div>
+                            <span class="text-[10px] text-purple-200" id="dispMinuteLabel">Menit ke-0</span>
+                        </div>
+                        <div class="bg-purple-950/80 px-2.5 py-2 rounded-xl border border-purple-700/60">
+                            <span class="text-[10px] uppercase tracking-wider text-purple-300 block">🌡️ Suhu Terukur</span>
+                            <div class="font-mono-digital text-sm sm:text-base font-bold text-purple-100" id="dispTemp">-6.0 °C</div>
+                            <span class="text-[10px] text-purple-300" id="dispMassTag">Massa: 100 g</span>
+                        </div>
+                        <div class="bg-purple-950/80 px-2.5 py-2 rounded-xl border border-purple-700/60">
+                            <span class="text-[10px] uppercase tracking-wider text-purple-300 block">🧊 Wujud Zat</span>
+                            <div class="text-xs sm:text-sm font-bold text-emerald-300 leading-tight mt-0.5" id="dispPhase">Padat</div>
+                            <span class="text-[10px] text-purple-300 block truncate" id="dispCondTag">Air Murni 1 atm</span>
+                        </div>
+                        <div class="bg-purple-950/80 px-2.5 py-2 rounded-xl border border-purple-700/60">
+                            <span class="text-[10px] uppercase tracking-wider text-purple-300 block">🔥 Status Api</span>
+                            <div class="text-xs sm:text-sm font-bold text-rose-300 leading-tight mt-0.5" id="dispFlameStatus">Mati</div>
+                            <span class="text-[10px] text-purple-300 block">Nyala Konstan</span>
+                        </div>
+                    </div>
+
+                    <!-- Canvas Alat Praktikum -->
+                    <div class="canvas-wrapper bg-gradient-to-b from-[#faf7ff] to-[#ede9fe]">
+                        <canvas id="labCanvas" class="w-full h-full block"></canvas>
+                    </div>
+
+                    <!-- Deskripsi Pengamatan Visual Real-time (Tanpa Bocoran Jawaban Analisis) -->
+                    <div class="bg-[#f5f3ff] p-3 border-t border-purple-200 text-xs flex items-start gap-2.5">
+                        <span class="bg-purple-200/80 text-[#6d28d9] p-1.5 rounded-lg text-sm leading-none">👁️</span>
+                        <div>
+                            <strong class="text-[#3b0764] block" id="obsTitle">Status Pengamatan Visual — Tahap 1 (Padat):</strong>
+                            <p class="text-slate-700 mt-0.5 leading-relaxed" id="obsDesc">
+                                Bongkahan es bersuhu awal -6,0°C berada di dalam gelas beaker. Nyalakan pembakar spiritus untuk memulai pemanasan.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan (5 kolom): Panel Kontrol Praktikum -->
+                <div class="lg:col-span-5 space-y-3.5 no-print">
+                    <!-- Kontrol Pembakar & Stopwatch -->
+                    <div class="bg-[#faf7ff] p-3.5 rounded-2xl border border-purple-200 space-y-3">
+                        <h3 class="font-bold text-xs sm:text-sm text-[#3b0764]">Kontrol Pembakar Spiritus & Waktu</h3>
+                        
+                        <button id="btnBurner" onclick="toggleBurner()" class="w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#7c3aed] to-[#9333ea] hover:from-[#6d28d9] hover:to-[#7e22ce] shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2">
+                            <span>🔥</span>
+                            <span>Nyalakan Pembakar Spiritus</span>
+                        </button>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button id="btnPause" onclick="togglePause()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-purple-50 text-[#3b0764] border border-purple-200 transition">
+                                ⏸ Jeda
+                            </button>
+                            <button onclick="resetExperiment()" class="py-2 px-3 rounded-xl text-xs font-semibold bg-white hover:bg-purple-50 text-[#3b0764] border border-purple-200 transition">
+                                ↺ Reset
+                            </button>
+                        </div>
+
+                        <!-- Pengatur Kecepatan Simulasi (1x, 2x, 4x) -->
+                        <div class="pt-1">
+                            <div class="flex justify-between items-center text-xs mb-1.5">
+                                <span class="font-semibold text-slate-700">Kecepatan Simulasi:</span>
+                                <span id="speedBadge" class="font-bold text-[#7c3aed]">4x (Cepat)</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button onclick="setSimSpeed(1)" id="spd-1" class="spd-btn py-1.5 rounded-lg text-xs font-semibold border border-purple-200 bg-white text-slate-600">1x Nyata</button>
+                                <button onclick="setSimSpeed(2)" id="spd-2" class="spd-btn py-1.5 rounded-lg text-xs font-semibold border border-purple-200 bg-white text-slate-600">2x Sedang</button>
+                                <button onclick="setSimSpeed(4)" id="spd-4" class="spd-btn py-1.5 rounded-lg text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9]">4x Cepat</button>
+                            </div>
+                            <p class="text-[10px] text-slate-500 mt-1">*Pada mode 4x, setiap 1 menit praktikum berlangsung dalam 3 detik nyata agar pengamatan hingga menit ke-13 lebih efisien.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pengaturan Variabel Percobaan (COV & PBR) -->
+                    <div class="bg-[#faf7ff] p-3.5 rounded-2xl border border-purple-200 space-y-3">
+                        <h3 class="font-bold text-xs sm:text-sm text-[#3b0764]">Pengaturan Variabel Penyelidikan</h3>
+
+                        <!-- Pilihan Massa Es (COV) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">1. Massa Es Batu:</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button onclick="setIceMass(100)" id="mass-100" class="py-2 px-2.5 rounded-xl text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9] text-center transition">
+                                    🧊 100 gram
+                                    <span class="block text-[10px] font-normal">Massa Standar</span>
+                                </button>
+                                <button onclick="setIceMass(200)" id="mass-200" class="py-2 px-2.5 rounded-xl text-xs font-semibold border border-purple-200 bg-white text-slate-700 hover:bg-purple-50 text-center transition">
+                                    🧊🧊 200 gram
+                                    <span class="block text-[10px] font-normal">Massa Ganda</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Pilihan Kondisi Lab (PBR) -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">2. Kondisi Lab & Jenis Air:</label>
+                            <div class="space-y-1.5">
+                                <button onclick="setLabCondition('pure')" id="cond-pure" class="w-full py-2 px-3 rounded-xl text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9] flex items-center justify-between transition">
+                                    <span>💧 Air Murni (1 atm)</span>
+                                    <span class="text-[10px] bg-white px-2 py-0.5 rounded border border-purple-200">Kondisi Ideal</span>
+                                </button>
+                                <button onclick="setLabCondition('school')" id="cond-school" class="w-full py-2 px-3 rounded-xl text-xs font-semibold border border-purple-200 bg-white text-slate-700 hover:bg-purple-50 flex items-center justify-between transition">
+                                    <span>🏫 Air Keran & Termometer Sekolah</span>
+                                    <span class="text-[10px] bg-purple-50 px-2 py-0.5 rounded border border-purple-200">Kondisi Nyata</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             BAGIAN 2: TABEL 6 & GRAFIK KURVA PEMANASAN (BERDAMPINGAN)
+             ========================================================= -->
+        <section id="sec-data" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200 print-card space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-[#7c3aed] text-white font-extrabold text-sm flex items-center justify-center shadow-sm">2</span>
+                    <div>
+                        <h2 class="font-extrabold text-sm sm:text-base text-[#1e1b4b]">Tabel 6 & Grafik Hubungan Waktu Pemanasan vs Suhu Zat</h2>
+                        <p class="text-xs text-slate-500">Data tercatat otomatis setiap 1 menit simulasi berjalan dan dapat pula diedit langsung pada tabel.</p>
+                    </div>
+                </div>
+                <div class="no-print">
+                    <button onclick="resetTable6()" class="bg-purple-50 hover:bg-purple-100 text-[#6d28d9] border border-purple-200 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                        ↺ Reset Tabel
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grid Berdampingan di Desktop (lg:grid-cols-12), Bertumpuk di Mobile -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                
+                <!-- Kolom Kiri (7 kolom): Tabel 6 Format 6 Kolom -->
+                <div class="lg:col-span-7 space-y-2">
+                    <h3 class="font-bold text-xs sm:text-sm text-[#3b0764]">Tabel 6. Hasil Pengamatan Pemanasan Es hingga Mendidih</h3>
+                    <div class="overflow-x-auto rounded-xl border border-purple-300">
+                        <table class="w-full text-center border-collapse text-[11px] sm:text-xs">
+                            <thead>
+                                <tr class="bg-[#4c1d95] text-white">
+                                    <th class="p-2 border-r border-purple-700">Waktu<br>(menit)</th>
+                                    <th class="p-2 border-r border-purple-700">Suhu Terukur<br>(°C)</th>
+                                    <th class="p-2 border-r-2 border-purple-400">Wujud Zat yang Teramati</th>
+                                    <th class="p-2 border-r border-purple-700">Waktu<br>(menit)</th>
+                                    <th class="p-2 border-r border-purple-700">Suhu Terukur<br>(°C)</th>
+                                    <th class="p-2">Wujud Zat yang Teramati</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table6Body" class="divide-y divide-purple-100 bg-white">
+                                <!-- Di-render oleh JavaScript (baris 0..6 di kiri, 7..13 di kanan) -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan (5 kolom): Grafik Chart.js Reaktif Tema Ungu -->
+                <div class="lg:col-span-5 space-y-2">
+                    <h3 class="font-bold text-xs sm:text-sm text-[#3b0764]">Grafik Waktu Pemanasan (x) vs Suhu Zat (y)</h3>
+                    <div class="bg-[#faf7ff] p-3 rounded-xl border border-purple-200 space-y-2.5">
+                        <div class="relative h-64 w-full">
+                            <canvas id="heatingCurveChart"></canvas>
+                        </div>
+                        <!-- Indikator Warna Titik Wujud Zat pada Grafik -->
+                        <div class="grid grid-cols-2 gap-1.5 text-[10px] sm:text-[11px]">
+                            <div class="bg-white p-1.5 rounded-lg border border-purple-100 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#38bdf8] shrink-0"></span>
+                                <span><strong>Padat</strong> (&lt; 0°C)</span>
+                            </div>
+                            <div class="bg-white p-1.5 rounded-lg border border-purple-100 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#a855f7] shrink-0"></span>
+                                <span><strong>Campuran Padat-Cair</strong> (0°C)</span>
+                            </div>
+                            <div class="bg-white p-1.5 rounded-lg border border-purple-100 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#6366f1] shrink-0"></span>
+                                <span><strong>Cair</strong> (0°C – Titik Didih)</span>
+                            </div>
+                            <div class="bg-white p-1.5 rounded-lg border border-purple-100 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-[#ec4899] shrink-0"></span>
+                                <span><strong>Mendidih</strong> (Titik Didih)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             BAGIAN 3: PERTANYAAN ANALISIS PENALARAN ILMIAH (TANPA KUNCI JAWABAN)
+             ========================================================= -->
+        <section id="sec-analisis" class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-purple-200 print-card space-y-4">
+            <div class="flex items-center gap-2.5 border-b border-purple-100 pb-3">
+                <span class="w-7 h-7 rounded-lg bg-[#7c3aed] text-white font-extrabold text-sm flex items-center justify-center shadow-sm">3</span>
+                <div>
+                    <h2 class="font-extrabold text-sm sm:text-base text-[#1e1b4b]">Pertanyaan Analisis & Penalaran Ilmiah</h2>
+                    <p class="text-xs text-slate-500">Diskusikan dalam kelompok dan tuliskan hasil penalaran kalian berdasarkan data Tabel 6 serta grafik pemanasan.</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Soal 1: Interpretasi Grafik & Pola Data -->
+                <div class="p-3.5 rounded-xl bg-[#faf7ff] border border-purple-200/90 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-[#6d28d9]">Interpretasi Grafik & Pola Data</span>
+                    </div>
+                    <label for="ans1" class="block text-xs sm:text-sm font-semibold text-[#1e1b4b] leading-relaxed">
+                        1. Berdasarkan grafik hubungan waktu pemanasan dan suhu zat yang terbentuk dari Tabel 6, identifikasilah bagian kurva yang mengalami kenaikan dan bagian kurva yang mendatar! Jelaskan makna fisis dari kedua bentuk kurva tersebut terkait energi kalor yang diberikan oleh pembakar spiritus!
+                    </label>
+                    <textarea id="ans1" rows="3" placeholder="Tuliskan hasil identifikasi bagian kurva dan penjelasan makna fisisnya di sini..." class="w-full p-3 rounded-xl border border-purple-200 focus:ring-2 focus:ring-[#7c3aed] focus:outline-none text-xs sm:text-sm bg-white"></textarea>
+                </div>
+
+                <!-- Soal 2: Penalaran Korelasional (CR) -->
+                <div class="p-3.5 rounded-xl bg-[#faf7ff] border border-purple-200/90 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-[#6d28d9]">Penalaran Korelasional (CR)</span>
+                    </div>
+                    <label for="ans2" class="block text-xs sm:text-sm font-semibold text-[#1e1b4b] leading-relaxed">
+                        2. Bagaimana pola hubungan antara suhu yang terbaca pada termometer dengan wujud zat saat es sedang melebur (campuran padat-cair) dan saat air sedang mendidih? Mengapa suhu tetap konstan meskipun pembakar spiritus terus menyuplai kalor secara konstan?
+                    </label>
+                    <textarea id="ans2" rows="3" placeholder="Tuliskan analisis hubungan suhu dan wujud zat serta alasan fisisnya di sini..." class="w-full p-3 rounded-xl border border-purple-200 focus:ring-2 focus:ring-[#7c3aed] focus:outline-none text-xs sm:text-sm bg-white"></textarea>
+                </div>
+
+                <!-- Soal 3: Kontrol Variabel (COV) -->
+                <div class="p-3.5 rounded-xl bg-[#faf7ff] border border-purple-200/90 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-[#6d28d9]">Kontrol Variabel (COV)</span>
+                        <button onclick="test200gInLab()" class="no-print bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5">
+                            <span>🧊🧊</span>
+                            <span>Uji Massa 200g di Simulasi ↑</span>
+                        </button>
+                    </div>
+                    <label for="ans3" class="block text-xs sm:text-sm font-semibold text-[#1e1b4b] leading-relaxed">
+                        3. Jika kelompok kalian diminta menguji hipotesis bahwa <em>"semakin besar massa es, semakin lama waktu yang dibutuhkan untuk melebur seluruhnya"</em> dengan membandingkan es 100 gram dan 200 gram pada simulasi di atas, variabel bebas, variabel terikat, dan variabel kontrol apa saja yang harus ditetapkan agar pengujian tersebut sahih (valid)?
+                    </label>
+                    <textarea id="ans3" rows="3" placeholder="Tuliskan variabel bebas, variabel terikat, dan variabel kontrol yang diperlukan..." class="w-full p-3 rounded-xl border border-purple-200 focus:ring-2 focus:ring-[#7c3aed] focus:outline-none text-xs sm:text-sm bg-white"></textarea>
+                </div>
+
+                <!-- Soal 4: Penalaran Probabilistik (PBR) -->
+                <div class="p-3.5 rounded-xl bg-[#faf7ff] border border-purple-200/90 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-[#6d28d9]">Penalaran Probabilistik (PBR)</span>
+                        <button onclick="testSchoolLabInSim()" class="no-print bg-white hover:bg-purple-100 text-[#6d28d9] border border-purple-300 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                            <span>🏫</span>
+                            <span>Uji Kondisi Lab Sekolah di Simulasi ↑</span>
+                        </button>
+                    </div>
+                    <label for="ans4" class="block text-xs sm:text-sm font-semibold text-[#1e1b4b] leading-relaxed">
+                        4. Secara teoretis pada tekanan 1 atm, air murni mendidih pada 100,0°C. Namun, jika percobaan ini diulang sebanyak 5 kali di laboratorium sekolah menggunakan air keran biasa dan termometer batang sekolah (coba ubah pengaturan Kondisi Lab pada simulasi), manakah kejadian yang memiliki peluang lebih besar muncul: seluruh 5 pengulangan terbaca tepat 100,0°C, atau terbaca pada rentang 98,0°C–99,5°C? Jelaskan penalaran probabilistik dan alasan fisisnya!
+                    </label>
+                    <textarea id="ans4" rows="3" placeholder="Tuliskan pilihan peluang yang lebih besar beserta penalaran probabilistik dan alasan fisisnya..." class="w-full p-3 rounded-xl border border-purple-200 focus:ring-2 focus:ring-[#7c3aed] focus:outline-none text-xs sm:text-sm bg-white"></textarea>
+                </div>
+
+                <!-- Soal 5: Penarikan Kesimpulan (Claim-Evidence-Reasoning) -->
+                <div class="p-3.5 rounded-xl bg-[#faf7ff] border border-purple-200/90 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-[#6d28d9]">Penarikan Kesimpulan (Claim–Evidence–Reasoning)</span>
+                    </div>
+                    <label for="ans5" class="block text-xs sm:text-sm font-semibold text-[#1e1b4b] leading-relaxed">
+                        5. Susunlah kesimpulan penyelidikan kalian mengenai pengaruh kalor terhadap suhu dan perubahan wujud zat dengan menyertakan bukti data dari Tabel 6!
+                    </label>
+                    <textarea id="ans5" rows="3" placeholder="Tuliskan kesimpulan (klaim), bukti angka dari Tabel 6, dan penjelasan ilmiah kelompok kalian..." class="w-full p-3 rounded-xl border border-purple-200 focus:ring-2 focus:ring-[#7c3aed] focus:outline-none text-xs sm:text-sm bg-white"></textarea>
+                </div>
+            </div>
+
+            <!-- Tombol Cetak / Simpan Laporan Praktikum -->
+            <div class="pt-2 flex justify-end no-print">
+                <button onclick="window.print()" class="w-full sm:w-auto bg-gradient-to-r from-[#6d28d9] to-[#8b5cf6] hover:from-[#5b21b6] hover:to-[#7c3aed] text-white font-bold text-xs sm:text-sm px-6 py-3 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                    <span>🖨️</span>
+                    <span>Cetak / Simpan Laporan Praktikum (PDF)</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-4 text-xs text-purple-400 no-print">
+        Bahan Ajar Digital Fisika Kalor • Aktivitas 3: Menyelidiki Perubahan Suhu Zat Saat Terjadi Perubahan Wujud
+    </footer>
+
+    <script>
+        /**
+         * =====================================================================
+         * SIMULASI VIRTUAL LAB FISIKA KALOR & PERUBAHAN WUJUD (TEMA UNGU MUDA)
+         * =====================================================================
+         */
+
+        const state = {
+            isBurnerOn: false,
+            isPaused: false,
+            simSpeed: 4,           // 1x, 2x, 4x (default 4x: 1 menit praktikum = 3 detik nyata)
+            elapsedSeconds: 0,     // Waktu stopwatch dalam detik praktikum
+            lastRecordedMin: -1,
+            
+            // Variabel Eksperimen (COV & PBR)
+            iceMass: 100,          // 100g atau 200g
+            labCondition: 'pure',  // 'pure' (100.0°C) atau 'school' (98.5°C - 99.4°C)
+            schoolBoilTarget: 98.9,
+            
+            // Keadaan Fisis Zat (Suhu awal es = -6.0°C pada menit ke-0)
+            currentTemp: -6.0,
+            meltProgress: 0.0,     // 0.0 (100% padat) -> 1.0 (100% cair)
+            phaseName: 'Padat',
+            
+            // Data Tabel 6 (Menit 0 sampai 13)
+            tableData: Array.from({ length: 14 }, (_, i) => ({
+                minute: i,
+                temp: i === 0 ? -6.0 : null,
+                phase: i === 0 ? 'Padat' : ''
+            }))
+        };
+
+        let bubbles = [];
+        let steamParticles = [];
+        let convectionDots = [];
+        let animTime = 0;
+
+        const canvas = document.getElementById('labCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function initConvectionDots() {
+            convectionDots = [];
+            for (let i = 0; i < 16; i++) {
+                convectionDots.push({
+                    angle: (i / 16) * Math.PI * 2,
+                    side: i % 2 === 0 ? 1 : -1
+                });
+            }
+        }
+
+        // =====================================================================
+        // KONTROL SIMULASI & VARIABEL
+        // =====================================================================
+        function toggleBurner() {
+            state.isBurnerOn = !state.isBurnerOn;
+            const btn = document.getElementById('btnBurner');
+            if (state.isBurnerOn) {
+                state.isPaused = false;
+                document.getElementById('btnPause').textContent = '⏸ Jeda';
+                btn.innerHTML = '<span>🧯</span><span>Matikan Pembakar Spiritus</span>';
+                btn.className = 'w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-white bg-[#2e1065] hover:bg-[#1e1b4b] shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2';
+                
+                if (state.lastRecordedMin < 0) {
+                    saveMinuteToTable(0);
+                    state.lastRecordedMin = 0;
+                }
+            } else {
+                btn.innerHTML = '<span>🔥</span><span>Nyalakan Pembakar Spiritus</span>';
+                btn.className = 'w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#7c3aed] to-[#9333ea] hover:from-[#6d28d9] hover:to-[#7e22ce] shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2';
+            }
+            updateDigitalReadouts();
+        }
+
+        function togglePause() {
+            state.isPaused = !state.isPaused;
+            document.getElementById('btnPause').textContent = state.isPaused ? '▶️ Lanjut' : '⏸ Jeda';
+        }
+
+        function setSimSpeed(spd) {
+            state.simSpeed = spd;
+            document.querySelectorAll('.spd-btn').forEach(b => {
+                b.className = 'spd-btn py-1.5 rounded-lg text-xs font-semibold border border-purple-200 bg-white text-slate-600';
+            });
+            document.getElementById('spd-' + spd).className = 'spd-btn py-1.5 rounded-lg text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9]';
+            
+            const labels = {
+                1: '1x (Waktu Nyata)',
+                2: '2x (Sedang)',
+                4: '4x (Cepat)'
+            };
+            document.getElementById('speedBadge').textContent = labels[spd];
+        }
+
+        function setIceMass(mass) {
+            state.iceMass = mass;
+            document.getElementById('mass-100').className = mass === 100
+                ? 'py-2 px-2.5 rounded-xl text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9] text-center transition'
+                : 'py-2 px-2.5 rounded-xl text-xs font-semibold border border-purple-200 bg-white text-slate-700 hover:bg-purple-50 text-center transition';
+            document.getElementById('mass-200').className = mass === 200
+                ? 'py-2 px-2.5 rounded-xl text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9] text-center transition'
+                : 'py-2 px-2.5 rounded-xl text-xs font-semibold border border-purple-200 bg-white text-slate-700 hover:bg-purple-50 text-center transition';
+            document.getElementById('dispMassTag').textContent = `Massa: ${mass} g`;
+            resetExperiment();
+        }
+
+        function test200gInLab() {
+            setIceMass(200);
+            document.getElementById('sec-lab').scrollIntoView({ behavior: 'smooth' });
+            if (!state.isBurnerOn) {
+                toggleBurner();
+            }
+        }
+
+        function testSchoolLabInSim() {
+            setLabCondition('school');
+            document.getElementById('sec-lab').scrollIntoView({ behavior: 'smooth' });
+            if (!state.isBurnerOn) {
+                toggleBurner();
+            }
+        }
+
+        function setLabCondition(cond) {
+            state.labCondition = cond;
+            // Variasi acak realistis pada rentang 98.5°C - 99.4°C untuk kondisi lab sekolah
+            state.schoolBoilTarget = parseFloat((98.6 + Math.random() * 0.7).toFixed(1));
+
+            document.getElementById('cond-pure').className = cond === 'pure'
+                ? 'w-full py-2 px-3 rounded-xl text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9] flex items-center justify-between transition'
+                : 'w-full py-2 px-3 rounded-xl text-xs font-semibold border border-purple-200 bg-white text-slate-700 hover:bg-purple-50 flex items-center justify-between transition';
+            document.getElementById('cond-school').className = cond === 'school'
+                ? 'w-full py-2 px-3 rounded-xl text-xs font-bold border-2 border-[#7c3aed] bg-purple-100 text-[#6d28d9] flex items-center justify-between transition'
+                : 'w-full py-2 px-3 rounded-xl text-xs font-semibold border border-purple-200 bg-white text-slate-700 hover:bg-purple-50 flex items-center justify-between transition';
+            
+            document.getElementById('dispCondTag').textContent = cond === 'pure' ? 'Air Murni 1 atm' : 'Lab Sekolah';
+            resetExperiment();
+        }
+
+        function resetExperiment() {
+            state.isBurnerOn = false;
+            state.isPaused = false;
+            state.elapsedSeconds = 0;
+            state.lastRecordedMin = -1;
+            state.currentTemp = -6.0;
+            state.meltProgress = 0.0;
+            state.phaseName = 'Padat';
+            bubbles = [];
+            steamParticles = [];
+
+            const btn = document.getElementById('btnBurner');
+            btn.innerHTML = '<span>🔥</span><span>Nyalakan Pembakar Spiritus</span>';
+            btn.className = 'w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#7c3aed] to-[#9333ea] hover:from-[#6d28d9] hover:to-[#7e22ce] shadow-md active:scale-[0.98] transition flex items-center justify-center gap-2';
+            document.getElementById('btnPause').textContent = '⏸ Jeda';
+
+            resetTable6();
+            updateDigitalReadouts();
+        }
+
+        // =====================================================================
+        // LOGIKA FISIKA PEMANASAN ES HINGGA MENDIDIH
+        // =====================================================================
+        function updatePhysics(dt) {
+            animTime += dt;
+
+            const boilingPoint = state.labCondition === 'pure'
+                ? 100.0
+                : parseFloat((state.schoolBoilTarget + Math.sin(state.elapsedSeconds * 0.12) * 0.15).toFixed(1));
+
+            if (state.isBurnerOn && !state.isPaused) {
+                // Pada 4x: 1 detik nyata = 20 detik praktikum (1 menit praktikum = 3 detik nyata)
+                const timeMultiplier = state.simSpeed === 1 ? 1 : state.simSpeed === 2 ? 8 : 20;
+                const simDt = dt * timeMultiplier;
+                state.elapsedSeconds += simDt;
+
+                // Laju perubahan sebanding terbalik dengan massa es (100g vs 200g)
+                const heatRate = 100 / state.iceMass;
+
+                if (state.currentTemp < 0 && state.meltProgress === 0) {
+                    // Tahap 1: Padat (-6°C -> 0°C dalam ~1.5 menit untuk 100g)
+                    state.currentTemp += (4.0 / 60) * heatRate * simDt;
+                    state.phaseName = 'Padat';
+                    if (state.currentTemp >= 0) state.currentTemp = 0.0;
+                } else if (state.meltProgress < 1.0) {
+                    // Tahap 2: Campuran Padat-Cair (0°C konstan selama ~4 menit untuk 100g, yaitu menit ke-2 s.d. ke-5)
+                    state.currentTemp = 0.0;
+                    state.meltProgress += (1.0 / (4.0 * 60)) * heatRate * simDt;
+                    state.phaseName = 'Campuran Padat-Cair';
+                    if (state.meltProgress >= 1.0) state.meltProgress = 1.0;
+                } else if (state.currentTemp < boilingPoint) {
+                    // Tahap 3: Cair (0°C -> titik didih dalam ~5.0 menit untuk 100g, yaitu menit ke-6 s.d. ke-10)
+                    state.currentTemp += (20.0 / 60) * heatRate * simDt;
+                    state.phaseName = 'Cair';
+                    if (state.currentTemp >= boilingPoint) state.currentTemp = boilingPoint;
+                } else {
+                    // Tahap 4: Mendidih (konstan pada titik didih mulai menit ke-11 s.d. ke-13+)
+                    state.currentTemp = boilingPoint;
+                    state.phaseName = 'Mendidih';
+                }
+
+                // Rekam otomatis setiap kelipatan 1 menit (60 detik praktikum) ke Tabel 6
+                const currentMin = Math.floor(state.elapsedSeconds / 60);
+                if (currentMin > state.lastRecordedMin && currentMin <= 13) {
+                    saveMinuteToTable(currentMin);
+                    state.lastRecordedMin = currentMin;
+                }
+            }
+
+            updateParticles(dt);
+            updateDigitalReadouts();
+        }
+
+        function updateParticles(dt) {
+            if (state.meltProgress >= 1.0 && state.isBurnerOn) {
+                const convSpeed = state.phaseName === 'Mendidih' ? 2.6 : 1.1;
+                convectionDots.forEach(d => {
+                    d.angle += convSpeed * dt;
+                });
+            }
+
+            if (state.meltProgress >= 1.0 && state.currentTemp > 45 && state.isBurnerOn) {
+                const isBoiling = state.phaseName === 'Mendidih';
+                if (Math.random() < (isBoiling ? 0.65 : 0.14)) {
+                    bubbles.push({
+                        x: (Math.random() - 0.5) * 0.78,
+                        y: 0.96,
+                        vy: isBoiling ? (0.50 + Math.random() * 0.35) : (0.18 + Math.random() * 0.12),
+                        r: isBoiling ? (3.5 + Math.random() * 4) : (1.6 + Math.random() * 1.4),
+                        alpha: 0.9
+                    });
+                }
+            }
+            bubbles.forEach(b => {
+                b.y -= b.vy * dt;
+                b.x += Math.sin(b.y * 16) * 0.04 * dt;
+                if (b.y < 0.04) b.alpha = 0;
+            });
+            bubbles = bubbles.filter(b => b.alpha > 0);
+
+            if (state.meltProgress >= 1.0 && state.currentTemp > 72 && state.isBurnerOn) {
+                const isBoiling = state.phaseName === 'Mendidih';
+                if (Math.random() < (isBoiling ? 0.5 : 0.16)) {
+                    steamParticles.push({
+                        x: (Math.random() - 0.5) * 0.65,
+                        y: 0,
+                        vx: (Math.random() - 0.5) * 14,
+                        vy: -26 - Math.random() * 20,
+                        size: isBoiling ? (8 + Math.random() * 8) : (5 + Math.random() * 4),
+                        alpha: isBoiling ? 0.58 : 0.25
+                    });
+                }
+            }
+            steamParticles.forEach(s => {
+                s.x += s.vx * dt * 0.01;
+                s.y += s.vy * dt;
+                s.size += dt * 6;
+                s.alpha -= dt * 0.35;
+            });
+            steamParticles = steamParticles.filter(s => s.alpha > 0);
+        }
+
+        function updateDigitalReadouts() {
+            const totalSec = Math.floor(state.elapsedSeconds);
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            document.getElementById('dispStopwatch').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById('dispMinuteLabel').textContent = `Menit ke-${mins}`;
+            document.getElementById('dispTemp').textContent = `${state.currentTemp.toFixed(1)} °C`;
+            document.getElementById('dispPhase').textContent = state.phaseName;
+
+            const flameEl = document.getElementById('dispFlameStatus');
+            if (state.isBurnerOn) {
+                flameEl.textContent = state.isPaused ? 'Dijeda' : 'Menyala';
+                flameEl.className = 'text-xs sm:text-sm font-bold text-amber-300 leading-tight mt-0.5';
+            } else {
+                flameEl.textContent = 'Mati';
+                flameEl.className = 'text-xs sm:text-sm font-bold text-rose-300 leading-tight mt-0.5';
+            }
+
+            const badge = document.getElementById('badgeStage');
+            const obsTitle = document.getElementById('obsTitle');
+            const obsDesc = document.getElementById('obsDesc');
+
+            if (state.phaseName === 'Padat') {
+                badge.textContent = 'Tahap 1: Padat (< 0°C)';
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200';
+                obsTitle.textContent = 'Status Pengamatan Visual — Tahap 1 (Padat):';
+                obsDesc.textContent = state.isBurnerOn
+                    ? 'Bongkahan es padat di dalam gelas beaker mulai menghangat dan suhu pada termometer bergerak naik menuju 0°C.'
+                    : 'Bongkahan es bersuhu awal -6,0°C berada di dalam gelas beaker. Tekan tombol "Nyalakan Pembakar Spiritus" untuk memulai.';
+            } else if (state.phaseName === 'Campuran Padat-Cair') {
+                badge.textContent = 'Tahap 2: Campuran Padat-Cair (0°C)';
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-purple-100 text-[#6d28d9] border border-purple-200';
+                obsTitle.textContent = 'Status Pengamatan Visual — Tahap 2 (Campuran Padat-Cair):';
+                obsDesc.textContent = 'Bongkahan es tampak menyusut dan berubah menjadi air cair (tinggi permukaan air naik). Perhatikan bacaan suhu pada termometer selama proses ini berlangsung!';
+            } else if (state.phaseName === 'Cair') {
+                badge.textContent = 'Tahap 3: Cair (0°C – Titik Didih)';
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200';
+                obsTitle.textContent = 'Status Pengamatan Visual — Tahap 3 (Cair):';
+                obsDesc.textContent = 'Seluruh bongkahan es telah melebur menjadi air cair. Amati perubahan angka suhu pada termometer seiring pemanasan berlangsung.';
+            } else {
+                badge.textContent = `Tahap 4: Mendidih (${state.currentTemp.toFixed(1)}°C)`;
+                badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-pink-100 text-pink-800 border border-pink-200';
+                obsTitle.textContent = 'Status Pengamatan Visual — Tahap 4 (Mendidih):';
+                obsDesc.textContent = 'Gelembung-gelembung uap besar naik dari dasar gelas ke permukaan dan uap air mengepul keluar dari mulut gelas beaker. Amati kestabilan suhu termometer!';
+            }
+        }
+
+        // =====================================================================
+        // RENDER VISUALISASI ALAT PRAKTIKUM DI CANVAS
+        // =====================================================================
+        function drawLab() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const cx = w * 0.52;
+            const tableY = h * 0.92;
+
+            // 1. Meja Praktikum (Nuansa Ungu Pastel Gelap)
+            ctx.fillStyle = '#ddd6fe';
+            ctx.fillRect(0, tableY, w, h - tableY);
+            ctx.strokeStyle = '#a78bfa';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, tableY);
+            ctx.lineTo(w, tableY);
+            ctx.stroke();
+
+            // 2. Statif & Klem
+            const standX = cx - Math.min(w * 0.28, 125);
+            ctx.fillStyle = '#3b0764';
+            ctx.fillRect(standX - 24, tableY - 10, 68, 10);
+            ctx.fillStyle = '#6b21a8';
+            ctx.fillRect(standX - 3, h * 0.06, 7, tableY - h * 0.06 - 10);
+
+            // 3. Pembakar Spiritus
+            const burnerW = 64;
+            const burnerH = 42;
+            const burnerX = cx - burnerW / 2;
+            const burnerY = tableY - burnerH;
+
+            ctx.fillStyle = 'rgba(245, 243, 255, 0.9)';
+            ctx.strokeStyle = '#581c87';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(burnerX, burnerY, burnerW, burnerH, [12, 12, 4, 4]);
+            ctx.fill();
+            ctx.stroke();
+
+            // Cairan spiritus ungu
+            ctx.fillStyle = 'rgba(139, 92, 246, 0.55)';
+            ctx.fillRect(burnerX + 3, burnerY + 14, burnerW - 6, burnerH - 17);
+
+            // Leher & sumbu
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(cx - 7, burnerY - 7, 14, 7);
+            ctx.strokeStyle = '#1e1b4b';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, burnerY - 7);
+            ctx.lineTo(cx, burnerY - 15);
+            ctx.stroke();
+
+            // Nyala Api Konstan
+            const gauzeY = burnerY - 38;
+            if (state.isBurnerOn) {
+                const flicker = Math.sin(animTime * 22) * 2.5;
+                const flameGrad = ctx.createRadialGradient(cx, burnerY - 22, 2, cx, burnerY - 24, 22);
+                flameGrad.addColorStop(0, '#fef08a');
+                flameGrad.addColorStop(0.5, '#f97316');
+                flameGrad.addColorStop(1, 'rgba(236, 72, 153, 0)');
+                ctx.fillStyle = flameGrad;
+                ctx.beginPath();
+                ctx.moveTo(cx - 11, burnerY - 14);
+                ctx.quadraticCurveTo(cx - 14, burnerY - 28, cx, gauzeY + 2 + flicker * 0.4);
+                ctx.quadraticCurveTo(cx + 14, burnerY - 28, cx + 11, burnerY - 14);
+                ctx.fill();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.ellipse(cx, burnerY - 18, 4.5, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 4. Kaki Tiga & Kasa Asbes
+            const tripodHalfW = 54;
+            ctx.strokeStyle = '#2e1065';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cx - tripodHalfW + 8, gauzeY + 3);
+            ctx.lineTo(cx - tripodHalfW - 6, tableY);
+            ctx.moveTo(cx + tripodHalfW - 8, gauzeY + 3);
+            ctx.lineTo(cx + tripodHalfW + 6, tableY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#581c87';
+            ctx.fillRect(cx - tripodHalfW - 4, gauzeY - 3, (tripodHalfW + 4) * 2, 6);
+            if (state.isBurnerOn) {
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.75)';
+                ctx.beginPath();
+                ctx.ellipse(cx, gauzeY, 24, 3, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 5. Gelas Beaker 250 mL
+            const beakerW = Math.min(w * 0.34, 130);
+            const beakerH = h * 0.44;
+            const beakerX = cx - beakerW / 2;
+            const beakerY = gauzeY - 3 - beakerH;
+
+            const fillRatio = state.iceMass === 200 ? 0.72 : 0.48;
+            const contentH = beakerH * fillRatio;
+            const contentTopY = beakerY + beakerH - contentH;
+
+            // Air Cair (Tahap 2, 3, 4)
+            if (state.meltProgress > 0) {
+                const waterH = contentH * (0.15 + state.meltProgress * 0.85);
+                const waterTopY = beakerY + beakerH - waterH;
+                const waterGrad = ctx.createLinearGradient(0, waterTopY, 0, beakerY + beakerH);
+                waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.42)');
+                waterGrad.addColorStop(1, 'rgba(99, 102, 241, 0.58)');
+                ctx.fillStyle = waterGrad;
+                ctx.beginPath();
+                ctx.roundRect(beakerX + 2, waterTopY, beakerW - 4, waterH - 2, [0, 0, 8, 8]);
+                ctx.fill();
+
+                if (state.meltProgress >= 1.0 && state.isBurnerOn) {
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+                    convectionDots.forEach(d => {
+                        const rx = cx + d.side * (beakerW * 0.22) * Math.sin(d.angle);
+                        const ry = waterTopY + waterH * 0.5 + (waterH * 0.35) * Math.cos(d.angle);
+                        ctx.beginPath();
+                        ctx.arc(rx, ry, 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
+            }
+
+            // Bongkahan Es Batu (Tahap 1 & 2)
+            if (state.meltProgress < 1.0) {
+                const iceScale = 1.0 - state.meltProgress * 0.85;
+                const numCubes = state.iceMass === 200 ? 7 : 5;
+                const vibX = (state.isBurnerOn && state.phaseName === 'Padat') ? Math.sin(animTime * 40) * 1.1 : 0;
+
+                ctx.fillStyle = 'rgba(224, 242, 254, 0.95)';
+                ctx.strokeStyle = '#7dd3fc';
+                ctx.lineWidth = 1.5;
+
+                for (let i = 0; i < numCubes; i++) {
+                    const row = Math.floor(i / 2);
+                    const col = i % 2;
+                    const cw = (beakerW * 0.36) * iceScale;
+                    const ch = (contentH * 0.32) * iceScale;
+                    const floatOffset = state.meltProgress * 12;
+                    const ix = beakerX + 12 + col * (beakerW * 0.42) + (row % 2) * 6 + vibX;
+                    const iy = beakerY + beakerH - ch - 6 - row * (ch * 0.75) - floatOffset;
+
+                    ctx.save();
+                    ctx.translate(ix + cw / 2, iy + ch / 2);
+                    ctx.rotate((i % 2 === 0 ? 1 : -1) * 0.12);
+                    ctx.beginPath();
+                    ctx.roundRect(-cw / 2, -ch / 2, cw, ch, 5);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
+            }
+
+            // Gelembung Uap (Tahap 4)
+            bubbles.forEach(b => {
+                const bx = cx + b.x * (beakerW * 0.45);
+                const by = contentTopY + b.y * (contentH - 6);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            // Uap Air Keluar Mulut Beaker
+            steamParticles.forEach(s => {
+                const sx = cx + s.x * beakerW;
+                const sy = beakerY + s.y;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, s.alpha);
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Dinding Kaca Gelas Beaker 250 mL & Skala
+            ctx.strokeStyle = '#3b0764';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(beakerX - 4, beakerY);
+            ctx.lineTo(beakerX, beakerY + 6);
+            ctx.lineTo(beakerX, beakerY + beakerH - 8);
+            ctx.quadraticCurveTo(beakerX, beakerY + beakerH, beakerX + 8, beakerY + beakerH);
+            ctx.lineTo(beakerX + beakerW - 8, beakerY + beakerH);
+            ctx.quadraticCurveTo(beakerX + beakerW, beakerY + beakerH, beakerX + beakerW, beakerY + beakerH - 8);
+            ctx.lineTo(beakerX + beakerW, beakerY);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(88, 28, 135, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.fillStyle = '#581c87';
+            ctx.font = '600 8px Inter, sans-serif';
+            for (let m = 1; m <= 4; m++) {
+                const sy = beakerY + beakerH - (m / 5) * beakerH;
+                ctx.beginPath();
+                ctx.moveTo(beakerX + 4, sy);
+                ctx.lineTo(beakerX + 14, sy);
+                ctx.stroke();
+                ctx.fillText(`${m * 50}mL`, beakerX + 16, sy + 3);
+            }
+
+            // 6. Termometer Batang & Klem Statif (Tandon di tengah tumpukan es)
+            const thermX = cx + 8;
+            const thermTopY = h * 0.08;
+            const bulbY = beakerY + beakerH - contentH * 0.46;
+
+            const clampY = h * 0.22;
+            ctx.strokeStyle = '#581c87';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(standX, clampY);
+            ctx.lineTo(thermX, clampY);
+            ctx.stroke();
+            ctx.fillStyle = '#2e1065';
+            ctx.fillRect(standX - 6, clampY - 6, 13, 12);
+            ctx.fillRect(thermX - 6, clampY - 5, 12, 10);
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.strokeStyle = '#581c87';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(thermX - 3.5, thermTopY, 7, bulbY - thermTopY, 3.5);
+            ctx.fill();
+            ctx.stroke();
+
+            const tempNorm = Math.max(0.05, Math.min(1, (state.currentTemp + 20) / 130));
+            const mercuryH = (bulbY - thermTopY - 8) * tempNorm;
+            ctx.fillStyle = '#e11d48';
+            ctx.fillRect(thermX - 1.5, bulbY - mercuryH, 3, mercuryH);
+
+            ctx.beginPath();
+            ctx.arc(thermX, bulbY + 3, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Label Anotasi
+            ctx.fillStyle = '#3b0764';
+            ctx.font = '600 10px Inter, sans-serif';
+            ctx.fillText('Statif & Klem', standX - 18, h * 0.05);
+            ctx.fillText(`Termometer (${state.currentTemp.toFixed(1)}°C)`, thermX + 10, thermTopY + 14);
+            ctx.fillText(`Beaker 250 mL (${state.iceMass}g)`, beakerX + beakerW + 8, beakerY + 24);
+            ctx.fillText('Kasa Asbes & Kaki Tiga', beakerX + beakerW + 8, gauzeY + 4);
+            ctx.fillText('Pembakar Spiritus', beakerX + beakerW + 8, burnerY + 24);
+        }
+
+        // =====================================================================
+        // TABEL 6 & GRAFIK KURVA PEMANASAN REAKTIF (CHART.JS TEMA UNGU)
+        // =====================================================================
+        function saveMinuteToTable(min) {
+            if (min < 0 || min > 13) return;
+            state.tableData[min] = {
+                minute: min,
+                temp: parseFloat(state.currentTemp.toFixed(1)),
+                phase: state.phaseName
+            };
+            renderTable6();
+            updateHeatingChart();
+        }
+
+        function resetTable6() {
+            state.tableData = Array.from({ length: 14 }, (_, i) => ({
+                minute: i,
+                temp: i === 0 ? -6.0 : null,
+                phase: i === 0 ? 'Padat' : ''
+            }));
+            renderTable6();
+            updateHeatingChart();
+        }
+
+        function onManualCellChange(min, field, val) {
+            if (field === 'temp') {
+                state.tableData[min].temp = val === '' ? null : parseFloat(val);
+                updateHeatingChart();
+            } else if (field === 'phase') {
+                state.tableData[min].phase = val;
+                updateHeatingChart();
+            }
+        }
+
+        function renderTable6() {
+            const tbody = document.getElementById('table6Body');
+            let html = '';
+            for (let i = 0; i < 7; i++) {
+                const left = state.tableData[i];
+                const right = state.tableData[i + 7];
+                html += `
+                    <tr class="hover:bg-purple-50/60">
+                        <td class="p-1.5 font-bold bg-[#faf7ff] text-[#3b0764] border-r border-purple-200">${left.minute}</td>
+                        <td class="p-1 border-r border-purple-200">
+                            <input type="number" step="0.1" value="${left.temp !== null ? left.temp : ''}"
+                                oninput="onManualCellChange(${left.minute}, 'temp', this.value)"
+                                placeholder="-" class="w-14 text-center py-1 px-1 rounded border border-purple-200 focus:ring-1 focus:ring-[#7c3aed] font-mono-digital text-[11px]">
+                        </td>
+                        <td class="p-1 border-r-2 border-purple-300">
+                            <select onchange="onManualCellChange(${left.minute}, 'phase', this.value)" class="w-full py-1 px-1 rounded border border-purple-200 text-[11px] bg-white">
+                                <option value="" ${left.phase === '' ? 'selected' : ''}>- Pilih -</option>
+                                <option value="Padat" ${left.phase === 'Padat' ? 'selected' : ''}>Padat</option>
+                                <option value="Campuran Padat-Cair" ${left.phase === 'Campuran Padat-Cair' ? 'selected' : ''}>Campuran Padat-Cair</option>
+                                <option value="Cair" ${left.phase === 'Cair' ? 'selected' : ''}>Cair</option>
+                                <option value="Mendidih" ${left.phase === 'Mendidih' ? 'selected' : ''}>Mendidih</option>
+                            </select>
+                        </td>
+
+                        <td class="p-1.5 font-bold bg-[#faf7ff] text-[#3b0764] border-r border-purple-200">${right.minute}</td>
+                        <td class="p-1 border-r border-purple-200">
+                            <input type="number" step="0.1" value="${right.temp !== null ? right.temp : ''}"
+                                oninput="onManualCellChange(${right.minute}, 'temp', this.value)"
+                                placeholder="-" class="w-14 text-center py-1 px-1 rounded border border-purple-200 focus:ring-1 focus:ring-[#7c3aed] font-mono-digital text-[11px]">
+                        </td>
+                        <td class="p-1">
+                            <select onchange="onManualCellChange(${right.minute}, 'phase', this.value)" class="w-full py-1 px-1 rounded border border-purple-200 text-[11px] bg-white">
+                                <option value="" ${right.phase === '' ? 'selected' : ''}>- Pilih -</option>
+                                <option value="Padat" ${right.phase === 'Padat' ? 'selected' : ''}>Padat</option>
+                                <option value="Campuran Padat-Cair" ${right.phase === 'Campuran Padat-Cair' ? 'selected' : ''}>Campuran Padat-Cair</option>
+                                <option value="Cair" ${right.phase === 'Cair' ? 'selected' : ''}>Cair</option>
+                                <option value="Mendidih" ${right.phase === 'Mendidih' ? 'selected' : ''}>Mendidih</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            }
+            tbody.innerHTML = html;
+        }
+
+        let heatingChart = null;
+
+        function getPointColor(d) {
+            if (d.temp === null) return '#c4b5fd';
+            if (d.phase === 'Padat' || d.temp < 0) return '#38bdf8';
+            if (d.phase === 'Campuran Padat-Cair' || d.temp === 0) return '#a855f7';
+            if (d.phase === 'Mendidih' || d.temp >= 98) return '#ec4899';
+            return '#6366f1';
+        }
+
+        function initHeatingChart() {
+            const ctxChart = document.getElementById('heatingCurveChart').getContext('2d');
+            heatingChart = new Chart(ctxChart, {
+                type: 'line',
+                data: {
+                    labels: state.tableData.map(d => d.minute),
+                    datasets: [{
+                        label: 'Suhu Terukur (°C)',
+                        data: state.tableData.map(d => d.temp),
+                        borderColor: '#7c3aed',
+                        backgroundColor: 'rgba(124, 58, 237, 0.14)',
+                        pointBackgroundColor: state.tableData.map(getPointColor),
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 5.5,
+                        pointHoverRadius: 7.5,
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.12,
+                        spanGaps: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Waktu Pemanasan (menit)', color: '#3b0764', font: { weight: 'bold', size: 11 } },
+                            grid: { color: 'rgba(139, 92, 246, 0.12)' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Suhu Terukur (°C)', color: '#3b0764', font: { weight: 'bold', size: 11 } },
+                            grid: { color: 'rgba(139, 92, 246, 0.12)' },
+                            suggestedMin: -10,
+                            suggestedMax: 110
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#2e1065',
+                            callbacks: {
+                                label: function(context) {
+                                    const min = context.dataIndex;
+                                    const phase = state.tableData[min].phase || '-';
+                                    return `Suhu: ${context.parsed.y}°C (${phase})`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateHeatingChart() {
+            if (!heatingChart) return;
+            heatingChart.data.datasets[0].data = state.tableData.map(d => d.temp);
+            heatingChart.data.datasets[0].pointBackgroundColor = state.tableData.map(getPointColor);
+            heatingChart.update();
+        }
+
+        // =====================================================================
+        // LOOP ANIMASI 60 FPS
+        // =====================================================================
+        let lastFrame = 0;
+        function loop(timestamp) {
+            if (!lastFrame) lastFrame = timestamp;
+            const dt = Math.min((timestamp - lastFrame) / 1000, 0.05);
+            lastFrame = timestamp;
+
+            updatePhysics(dt);
+            drawLab();
+            requestAnimationFrame(loop);
+        }
+
+        window.onload = function() {
+            resizeCanvas();
+            initConvectionDots();
+            renderTable6();
+            initHeatingChart();
+            updateDigitalReadouts();
+            requestAnimationFrame(loop);
+        };
+    </script>
+</body>
+</html>
